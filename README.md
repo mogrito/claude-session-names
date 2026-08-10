@@ -1,7 +1,9 @@
 # claude-session-names
 
-Claude 창을 여러 개 띄워 두면 목록에서 어느 창이 무슨 작업인지 구분이 안 됩니다.
-이 플러그인은 각 창의 이름을 그 대화의 실제 제목으로 바꿔 줍니다.
+> Obsidian 의 [Claudian](https://github.com/YishenTu/claudian) 플러그인 사용자를 위한 도구입니다.
+
+Claudian 탭을 여러 개 띄우면 세션 목록에서 어느 탭이 무슨 작업인지 구분되지 않습니다.
+이 플러그인은 탭 이름을 그 대화의 제목으로 바꿔줍니다.
 
 **설치 전**
 
@@ -19,25 +21,24 @@ ff - 리팩터링 - 도메인 레이어 분리
 14 - 배포 스크립트 점검
 ```
 
-앞의 두 글자는 원래 이름에 붙어 있던 짧은 번호입니다.
-"14 번 창에 이거 물어봐 줘" 처럼 짧게 부르실 수 있도록 남겨 두었습니다.
+앞의 두 글자는 원래 이름에 붙어 있던 번호입니다. "14 번 탭한테" 처럼 짧게 부르시라고 남겨둡니다.
 
-## 이런 분께 도움이 됩니다
+## 이런 분께
 
-- Obsidian 에서 Claude 대화 탭을 여러 개 열어 두고 쓰시는 분
-- 한 창에서 다른 창으로 작업을 넘기실 때, 어느 창이 어느 작업인지 매번 헷갈리셨던 분
+- Claudian 탭을 서너 개씩 열어두고 작업하는 분
+- 탭끼리 작업을 넘길 때 어느 탭이 어느 작업인지 헷갈리셨던 분
+
+Claudian 이 지어주는 대화 제목을 가져다 쓰기 때문에, Claudian 없이는 동작하지 않습니다.
 
 ## 필요한 것
 
+- Obsidian + Claudian 플러그인
 - Claude Code 2.1 이상
-- Obsidian 과 [Claudian](https://github.com/YishenTu/claudian) 플러그인
 - Python 3
-
-대화 제목을 Claudian 이 만들어 주기 때문에, Claudian 을 쓰지 않으시면 동작하지 않습니다.
 
 ## 설치하기
 
-Claude 대화창에 아래 두 줄을 차례로 입력하시면 됩니다. 터미널은 열지 않으셔도 됩니다.
+Claudian 대화창에 아래 두 줄을 차례로 입력해주세요.
 
 ```
 /plugin marketplace add mogrito/claude-session-names
@@ -47,47 +48,100 @@ Claude 대화창에 아래 두 줄을 차례로 입력하시면 됩니다. 터�
 /plugin install session-names@claude-session-names
 ```
 
-설치가 끝나면 Claude 를 한 번 다시 시작해 주세요.
-그다음 아무 창에서나 말을 한 번 걸고 `/list-agents` 를 입력하시면 바뀐 이름이 보입니다.
+끝나면 Obsidian 을 다시 켜주세요. 새로 여는 탭부터 적용됩니다.
 
-## 잘 되고 있는지 확인하는 법
+### 명령이 듣지 않을 때
 
-`/list-agents` 를 입력했을 때 이런 모습이면 정상입니다.
+Claudian 은 창 안에서 Claude 를 띄우는 방식이라 설치 화면이 그냥 넘어가기도 합니다.
+그때는 `~/.claude/settings.json` 에 아래 두 항목을 넣어주세요. 같은 이름의 항목이 이미 있으면 그 안에 한 줄만 더하면 됩니다.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "claude-session-names": {
+      "source": { "source": "github", "repo": "mogrito/claude-session-names" }
+    }
+  },
+  "enabledPlugins": {
+    "session-names@claude-session-names": true
+  }
+}
+```
+
+저장하고 Obsidian 을 다시 켜면 됩니다.
+
+## 잘 되고 있는지 확인하기
+
+아무 탭에서나 말을 한 번 걸고 `/list-agents` 를 입력해보세요.
+
+**설치 전** — 이름이 비슷해 구분되지 않습니다.
 
 ```
-14 - 핸드오프 정리
-ff - 결제 모듈 점검
-claudian-vault-sample-84
+Other Claude sessions (3):
+  [unknown]  ·  claudian-vault-sample-14  ·  /Users/me/vault  ·  started 1h ago
+  [unknown]  ·  claudian-vault-sample-ff  ·  /Users/me/vault  ·  started 2h ago
+  [unknown]  ·  claudian-vault-sample-84  ·  /Users/me/vault  ·  started 3m ago
 ```
 
-맨 아래처럼 아직 안 바뀐 줄이 있어도 괜찮습니다.
-그 창은 이제 막 열려서 제목이 아직 만들어지지 않은 상태입니다.
-그 창에서 한 번 대화하시면 잠시 뒤 이름이 붙습니다.
+**설치 후** — 이렇게 나오면 정상입니다.
+
+```
+Other Claude sessions (3):
+  [unknown]  ·  14 - 핸드오프 정리  ·  /Users/me/vault  ·  started 1h ago
+  [unknown]  ·  ff - 결제 모듈 점검  ·  /Users/me/vault  ·  started 2h ago
+  [unknown]  ·  claudian-vault-sample-84  ·  /Users/me/vault  ·  started 3m ago
+```
+
+한 줄을 뜯어보면 이렇습니다.
+
+- `14` — 탭을 짧게 부르는 번호
+- `핸드오프 정리` — 그 탭의 대화 제목
+- `started 1h ago` — 탭을 연 지 지난 시간
+- `[unknown]` — 쉬는 중인지 표시하는 자리. Claudian 탭은 늘 이렇게 나옵니다
+
+맨 아래처럼 안 바뀐 줄이 섞여도 괜찮습니다. 3분 전에 막 열려 제목이 아직 없는 탭입니다.
+그 탭에서 한 번 대화하면 이름이 붙습니다.
+
+## 다른 탭에 일 넘기기
+
+이름이 붙으면 탭끼리 말 걸기가 쉬워집니다. 대화창에 이렇게 부탁하세요.
+
+```
+14 번 탭한테 지금 어디까지 했는지 물어봐줘
+```
+
+```
+ff 탭에 이 결과 전달하고 이어서 정리해달라고 해줘
+```
+
+Claude 가 그 탭으로 메시지를 보내고, 답이 오면 알려줍니다.
 
 ## 자주 묻는 것
 
 **이름은 언제 바뀌나요**
 
-메시지를 보내실 때마다 자동으로 맞춰집니다. 따로 실행하실 것은 없습니다.
+메시지를 보낼 때마다 자동으로 맞춰집니다. 따로 실행할 것은 없습니다.
 
-**제 대화 내용을 보내지는 않나요**
+**대화 내용을 밖으로 보내나요**
 
-바깥으로 아무것도 보내지 않습니다. 전부 이 컴퓨터 안에서만 처리합니다.
-대화 제목만 읽고, 창 이름만 바꿉니다. 대화 내용이나 설정은 건드리지 않습니다.
+보내지 않습니다. 전부 이 컴퓨터 안에서 처리합니다. 대화 제목만 읽고 탭 이름만 바꿉니다.
 
 **느려지지 않나요**
 
-한 번 도는 데 0.05초 정도입니다. 대화가 아무리 길어져도 같습니다.
-제목이 적힌 파일의 맨 앞부분만 조금 읽고 끝내기 때문입니다.
+한 번에 0.05초 정도입니다. 대화가 길어져도 같습니다. 제목이 든 파일의 앞부분만 읽기 때문입니다.
 
 **앞의 두 글자는 무엇인가요**
 
-원래 이름 끝에 붙어 있던 번호입니다. 창을 짧게 부르시라고 남겨 둡니다.
-번호를 못 찾은 창은 내부 식별자의 앞 두 글자를 대신 씁니다.
+원래 이름 끝에 붙어 있던 번호입니다. 번호를 못 찾은 탭은 내부 식별자의 앞 두 글자를 씁니다.
 
-**터미널 창에서 띄운 Claude 는요**
+**터미널에서 띄운 Claude 는요**
 
-그쪽은 Claudian 대화가 아니어서 제목이 없습니다. 원래 이름 그대로 둡니다.
+Claudian 대화가 아니라 제목이 없습니다. 원래 이름 그대로 둡니다.
+
+**`[unknown]` 은 무엇인가요**
+
+탭이 쉬는 중인지 알려주는 자리입니다. Claudian 탭은 이 값을 보고하지 않아 늘 이렇게 보입니다.
+이 플러그인과는 무관하고 고칠 수 있는 부분도 아닙니다.
 
 ## 지우기
 
@@ -95,22 +149,22 @@ claudian-vault-sample-84
 /plugin uninstall session-names@claude-session-names
 ```
 
-바뀐 이름은 창을 다시 열면 원래대로 돌아옵니다.
+바뀐 이름은 탭을 다시 열면 원래대로 돌아옵니다.
 
-## 플러그인을 쓰지 않고 직접 설정하시려면
+## 플러그인 없이 쓰기
 
-`scripts/sync-session-names.py` 를 vault 의 `.claude/scripts/` 에 넣으신 뒤,
-`manual-settings.example.json` 의 내용을 `.claude/settings.json` 에 합쳐 넣으시면 같은 방식으로 동작합니다.
+`scripts/sync-session-names.py` 를 vault 의 `.claude/scripts/` 에 넣고,
+`manual-settings.example.json` 내용을 vault 의 `.claude/settings.json` 에 합치면 됩니다.
 
-## 어떤 원리인가요
+## 원리
 
-Claude 는 창마다 이름표 파일을 하나씩 만들어 두고, 그 이름을 목록에 보여 줍니다.
-기본 이름은 폴더 이름에서 자동으로 만들어지기 때문에, 같은 폴더에서 창을 여러 개 열면 다 비슷해집니다.
+Claude 는 탭마다 이름표 파일을 만들고 그 이름을 목록에 보여줍니다.
+기본 이름이 폴더 이름에서 만들어지기 때문에, 같은 vault 에서 탭을 여러 개 열면 다 비슷해집니다.
 
-한편 Claudian 은 대화마다 제목을 지어 따로 저장해 둡니다.
-이 플러그인은 그 두 가지를 이어 붙여서 이름표를 제목으로 바꿔 줍니다.
+Claudian 은 대화마다 제목을 지어 따로 저장합니다.
+이 플러그인은 둘을 이어붙여 이름표를 제목으로 바꿉니다.
 
-바꾸는 것은 이름표 파일의 이름 항목과, 짧은 번호를 기억해 두는 작은 기록 파일 하나뿐입니다.
+건드리는 것은 이름표 파일의 이름 항목과, 번호를 기억해두는 작은 기록 파일 하나뿐입니다.
 
 ## 라이선스
 
