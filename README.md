@@ -2,7 +2,8 @@
 
 > Obsidian 의 [Claudian](https://github.com/YishenTu/claudian) 플러그인 사용자를 위한 도구입니다.
 
-Claudian 탭을 여러 개 띄우면 세션 목록에서 어느 탭이 무슨 작업인지 구분되지 않습니다.
+Claude Code 에 새로 들어온 `/list-agents` 명령이 Claudian 에서는 쓰기 불편해서 만들었습니다.
+탭을 여러 개 띄우면 목록에 비슷한 이름만 나열되어 어느 탭이 무슨 작업인지 구분되지 않습니다.
 이 플러그인은 탭 이름을 그 대화의 제목으로 바꿔줍니다.
 
 **설치 전**
