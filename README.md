@@ -71,12 +71,6 @@ Claudian 은 창 안에서 Claude 를 띄우는 방식이라 설치 화면이 �
 
 저장하고 Obsidian 을 다시 켜면 됩니다.
 
-### 윈도우에서
-
-따로 하실 것은 없습니다. 맥은 `python3`, 윈도우는 `py` 로 알아서 갈라 실행합니다.
-
-다만 실제 윈도우 기기에서는 확인하지 못했습니다.
-이름이 바뀌지 않으면 [이슈](https://github.com/mogrito/claude-session-names/issues)로 알려주세요.
 
 ## 잘 되고 있는지 확인하기
 
