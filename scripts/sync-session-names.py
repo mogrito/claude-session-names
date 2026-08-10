@@ -88,6 +88,29 @@ def load_titles(vault):
     return out
 
 
+def cli_title(sid):
+    """Claudian 이 없을 때 쓰는 대체 제목.
+
+    Claude Code 는 대화 기록에 자동 생성 제목을 ai-title 레코드로 남긴다.
+    기록 파일이 수 MB 로 커질 수 있으므로 끝부분 256KB 만 읽고 마지막 값을 쓴다.
+    """
+    hits = glob.glob(os.path.expanduser(f"~/.claude/projects/*/{sid}.jsonl"))
+    if not hits:
+        return None
+    p = hits[0]
+    try:
+        size = os.path.getsize(p)
+        with open(p, "rb") as f:
+            f.seek(max(0, size - 262144))
+            chunk = f.read().decode("utf-8", "ignore")
+    except OSError:
+        return None
+    found = None
+    for m in re.finditer(r'"aiTitle"\s*:\s*"(.*?)"', chunk):
+        found = m.group(1)
+    return found.strip() if found else None
+
+
 def pick_handle(d, handles, used):
     """CLI 가 붙였던 접미사를 우선 쓰고, 없으면 sessionId 앞자리로 만든다."""
     sid = d.get("sessionId", "")
@@ -124,15 +147,20 @@ def main():
     cache, used_h, changed = {}, set(), []
 
     for p, d in entries:
-        vault = d.get("cwd") or ""
+        cwd = d.get("cwd") or ""
+        sid = d.get("sessionId", "")
         h = pick_handle(d, handles, used_h)
-        if not os.path.isdir(os.path.join(vault, ".claudian")):
-            continue                      # vault 밖 세션은 제목 원천이 없다
-        if vault not in cache:
-            cache[vault] = load_titles(vault)
-        title = cache[vault].get(d.get("sessionId", ""))
+
+        # Claudian 제목을 먼저 쓰고, 없으면 Claude Code 자동 제목으로 넘어간다
+        title = None
+        if os.path.isdir(os.path.join(cwd, ".claudian")):
+            if cwd not in cache:
+                cache[cwd] = load_titles(cwd)
+            title = cache[cwd].get(sid)
         if not title:
-            continue                      # 제목 생성 전이면 CLI 기본 이름을 그대로 둔다
+            title = cli_title(sid)
+        if not title:
+            continue                      # 제목 생성 전이면 기본 이름을 그대로 둔다
         new = f"{h} - {clean(title, MAXLEN)}"
         if new == d.get("name"):
             continue
