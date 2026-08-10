@@ -1,110 +1,116 @@
 # claude-session-names
 
-여러 개 띄워 둔 Claude Code 세션이 `/list-agents` 에서 전부 똑같이 생긴 이름으로 보이는 문제를 없앤다.
-세션 표시 이름을 그 세션의 실제 대화 제목으로 바꿔서, 어느 창인지 목록만 보고 알 수 있게 한다.
+Claude 창을 여러 개 띄워 두면 목록에서 어느 창이 무슨 작업인지 구분이 안 됩니다.
+이 플러그인은 각 창의 이름을 그 대화의 실제 제목으로 바꿔 줍니다.
+
+**설치 전**
 
 ```
-# 적용 전
 claudian-vault-sample-84
 claudian-vault-sample-ff
 claudian-vault-sample-14
+```
 
-# 적용 후
+**설치 후**
+
+```
 84 - 결제 웹훅 재시도 설계
 ff - 리팩터링 - 도메인 레이어 분리
 14 - 배포 스크립트 점검
 ```
 
-앞의 두 글자는 원래 이름의 접미사다. "84 한테 물어봐줘" 처럼 짧게 지칭하려고 남겨 둔다.
+앞의 두 글자는 원래 이름에 붙어 있던 짧은 번호입니다.
+"14 번 창에 이거 물어봐 줘" 처럼 짧게 부르실 수 있도록 남겨 두었습니다.
 
-## 무엇을 하는가
+## 이런 분께 도움이 됩니다
 
-Claude Code 는 세션마다 `~/.claude/sessions/<pid>.json` 을 만들고, 그 안의 `name` 을 `/list-agents` 표시와
-세션 간 메시지 주소로 쓴다. 기본값은 작업 폴더 이름에서 파생되기 때문에, 같은 폴더에서 여러 세션을 띄우면
-전부 비슷해진다.
+- Obsidian 에서 Claude 대화 탭을 여러 개 열어 두고 쓰시는 분
+- 한 창에서 다른 창으로 작업을 넘기실 때, 어느 창이 어느 작업인지 매번 헷갈리셨던 분
 
-한편 [Claudian](https://github.com/YishenTu/claudian) 플러그인은 대화마다 제목을 자동 생성해
-`<vault>/.claudian/sessions/*.meta.json` 에 저장해 둔다.
+## 필요한 것
 
-이 스크립트는 두 곳을 `sessionId` 로 이어 붙여 이름을 제목으로 바꾼다. 반영은 즉시이고 세션 재시작이 필요 없다.
+- Claude Code 2.1 이상
+- Obsidian 과 [Claudian](https://github.com/YishenTu/claudian) 플러그인
+- Python 3 (맥에는 기본으로 들어 있습니다)
 
-## 요구사항
+대화 제목을 Claudian 이 만들어 주기 때문에, Claudian 을 쓰지 않으시면 동작하지 않습니다.
 
-- Claude Code 2.1.x 이상 (세션 레지스트리 `~/.claude/sessions/` 를 쓰는 버전)
-- Obsidian + Claudian 플러그인 (대화 제목의 원천)
-- Python 3.8 이상
+## 설치하기
 
-Claudian 을 쓰지 않으면 제목 원천이 없어서 동작하지 않는다. 그 경우 `load_titles()` 를 다른 원천으로 바꿔 쓰면 된다.
+Claude 대화창에 아래 두 줄을 차례로 입력하시면 됩니다. 터미널은 열지 않으셔도 됩니다.
 
-## 설치
-
-**1. 스크립트를 vault 에 둔다**
-
-```bash
-mkdir -p <vault>/.claude/scripts
-cp sync-session-names.py <vault>/.claude/scripts/
+```
+/plugin marketplace add mogrito/claude-session-names
 ```
 
-**2. 훅을 등록한다** — `<vault>/.claude/settings.json`
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/scripts/sync-session-names.py\" --quiet",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
-  }
-}
+```
+/plugin install session-names@claude-session-names
 ```
 
-프롬프트를 보낼 때마다 실행된다. 실행 시간은 0.05초 수준이라 체감되지 않는다.
+설치가 끝나면 Claude 를 한 번 다시 시작해 주세요.
+그다음 아무 창에서나 말을 한 번 걸고 `/list-agents` 를 입력하시면 바뀐 이름이 보입니다.
 
-**3. 확인**
+## 잘 되고 있는지 확인하는 법
 
-새 세션을 열고 아무 말이나 한 뒤 `/list-agents` 를 실행한다. 수동으로 돌려도 된다.
+`/list-agents` 를 입력했을 때 이런 모습이면 정상입니다.
 
-```bash
-python3 <vault>/.claude/scripts/sync-session-names.py
+```
+14 - 핸드오프 정리
+ff - 결제 모듈 점검
+claudian-vault-sample-84
 ```
 
-## 핸들 규칙
+맨 아래처럼 아직 안 바뀐 줄이 있어도 괜찮습니다.
+그 창은 이제 막 열려서 제목이 아직 만들어지지 않은 상태입니다.
+그 창에서 한 번 대화하시면 잠시 뒤 이름이 붙습니다.
 
-이름을 덮어쓰면 원래 접미사가 사라지므로, 처음 본 시점에 `~/.claude/session-handles.json` 에 적어 둔다.
+## 자주 묻는 것
 
-- CLI 가 붙였던 두 글자 접미사를 그대로 쓴다
-- 접미사를 못 본 세션은 `sessionId` 앞 두 글자를 쓴다
-- 겹치면 세 글자로 늘린다
+**이름은 언제 바뀌나요**
 
-## 무엇을 고치는가
+메시지를 보내실 때마다 자동으로 맞춰집니다. 따로 실행하실 것은 없습니다.
 
-건드리는 것은 두 가지뿐이다.
+**제 대화 내용을 보내지는 않나요**
 
-- `~/.claude/sessions/<pid>.json` 의 `name` 과 `nameSource` 필드
-- 핸들 기록 파일 `~/.claude/session-handles.json`
+바깥으로 아무것도 보내지 않습니다. 전부 이 컴퓨터 안에서만 처리합니다.
+대화 제목만 읽고, 창 이름만 바꿉니다. 대화 내용이나 설정은 건드리지 않습니다.
 
-대화 내용, 설정, 권한, vault 파일은 읽기만 한다. 제목을 읽을 때도 meta 파일 앞 4KB 만 읽기 때문에,
-대화 본문이 수 MB 로 커져도 속도가 변하지 않는다.
+**느려지지 않나요**
 
-## 한계
+한 번 도는 데 0.05초 정도입니다. 대화가 아무리 길어져도 같습니다.
+제목이 적힌 파일의 맨 앞부분만 조금 읽고 끝내기 때문입니다.
 
-- 제목이 아직 생성되지 않은 새 대화는 기본 이름 그대로다. 첫 응답 뒤 제목이 붙으면 다음 프롬프트 때 바뀐다
-- vault 밖(터미널 등)에서 띄운 세션은 제목 원천이 없어 대상에서 제외된다
-- `/list-agents` 의 `[unknown]` 상태 표시는 이 스크립트와 무관하다. Claudian 이 SDK 모드로 CLI 를 띄우면서
-  상태를 보고하지 않아서 생기는 값이고, 터미널에서 띄운 세션만 `[idle]` 등으로 나온다
-- 세션 간 메시지를 보낼 때 필요한 참조 코드(`[8d5a58]`)는 런타임에만 존재해 디스크에서 알 수 없다.
-  이름에 미리 넣을 수 없고, 목록을 조회하는 쪽에서 받아 써야 한다
+**앞의 두 글자는 무엇인가요**
 
-## 제거
+원래 이름 끝에 붙어 있던 번호입니다. 창을 짧게 부르시라고 남겨 둡니다.
+번호를 못 찾은 창은 내부 식별자의 앞 두 글자를 대신 씁니다.
 
-`settings.json` 의 `hooks` 블록을 지우면 된다. 이미 바뀐 이름은 세션을 다시 띄우면 기본값으로 돌아간다.
+**터미널 창에서 띄운 Claude 는요**
+
+그쪽은 Claudian 대화가 아니어서 제목이 없습니다. 원래 이름 그대로 둡니다.
+
+## 지우기
+
+```
+/plugin uninstall session-names@claude-session-names
+```
+
+바뀐 이름은 창을 다시 열면 원래대로 돌아옵니다.
+
+## 플러그인을 쓰지 않고 직접 설정하시려면
+
+`scripts/sync-session-names.py` 를 vault 의 `.claude/scripts/` 에 넣으신 뒤,
+`manual-settings.example.json` 의 내용을 `.claude/settings.json` 에 합쳐 넣으시면 같은 방식으로 동작합니다.
+
+## 어떤 원리인가요
+
+Claude 는 창마다 이름표 파일을 하나씩 만들어 두고, 그 이름을 목록에 보여 줍니다.
+기본 이름은 폴더 이름에서 자동으로 만들어지기 때문에, 같은 폴더에서 창을 여러 개 열면 다 비슷해집니다.
+
+한편 Claudian 은 대화마다 제목을 지어 따로 저장해 둡니다.
+이 플러그인은 그 두 가지를 이어 붙여서 이름표를 제목으로 바꿔 줍니다.
+
+바꾸는 것은 이름표 파일의 이름 항목과, 짧은 번호를 기억해 두는 작은 기록 파일 하나뿐입니다.
 
 ## 라이선스
 
