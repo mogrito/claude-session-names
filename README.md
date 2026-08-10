@@ -2,8 +2,8 @@
 
 > Obsidian 의 [Claudian](https://github.com/YishenTu/claudian) 플러그인 사용자를 위한 도구입니다.
 
-Claude Code 에 새로 들어온 `/list-agents` 명령이 Claudian 에서는 쓰기 불편해서 만들었습니다.
-탭을 여러 개 띄우면 목록에 비슷한 이름만 나열되어 어느 탭이 무슨 작업인지 구분되지 않습니다.
+Claude Code 에 세션끼리 목록을 보고 말을 걸 수 있는 기능이 생겼습니다.
+그런데 Claudian 에서는 `/list-agents` 목록만으로 어느 탭인지 알 수 없어 만들었습니다.
 이 플러그인은 탭 이름을 그 대화의 제목으로 바꿔줍니다.
 
 **설치 전**
@@ -70,6 +70,13 @@ Claudian 은 창 안에서 Claude 를 띄우는 방식이라 설치 화면이 �
 ```
 
 저장하고 Obsidian 을 다시 켜면 됩니다.
+
+### 윈도우에서
+
+따로 하실 것은 없습니다. 맥은 `python3`, 윈도우는 `py` 로 알아서 갈라 실행합니다.
+
+다만 실제 윈도우 기기에서는 확인하지 못했습니다.
+이름이 바뀌지 않으면 [이슈](https://github.com/mogrito/claude-session-names/issues)로 알려주세요.
 
 ## 잘 되고 있는지 확인하기
 

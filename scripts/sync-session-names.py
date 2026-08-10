@@ -29,10 +29,29 @@ MAXLEN = 34
 
 
 def alive(pid):
+    """프로세스가 살아 있는지 확인한다.
+
+    윈도우에서는 os.kill(pid, 0) 이 확인이 아니라 TerminateProcess 로 이어져
+    대상 프로세스를 실제로 죽인다. 그래서 OS 별로 갈라 놓는다.
+    """
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    if sys.platform == "win32":
+        import ctypes
+        SYNCHRONIZE = 0x00100000
+        h = ctypes.windll.kernel32.OpenProcess(SYNCHRONIZE, False, pid)
+        if not h:
+            return False
+        ctypes.windll.kernel32.CloseHandle(h)
+        return True
     try:
         os.kill(pid, 0)
         return True
-    except (OSError, TypeError):
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True                       # 남의 프로세스여도 살아는 있다
+    except OSError:
         return False
 
 

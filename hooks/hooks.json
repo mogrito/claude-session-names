@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sync-session-names.py\" --quiet",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sync-session-names.py\" --quiet || py -3 \"${CLAUDE_PLUGIN_ROOT}/scripts/sync-session-names.py\" --quiet",
             "timeout": 5
           }
         ]
