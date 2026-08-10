@@ -31,7 +31,7 @@ ff - 리팩터링 - 도메인 레이어 분리
 
 - Claude Code 2.1 이상
 - Obsidian 과 [Claudian](https://github.com/YishenTu/claudian) 플러그인
-- Python 3 (맥에는 기본으로 들어 있습니다)
+- Python 3
 
 대화 제목을 Claudian 이 만들어 주기 때문에, Claudian 을 쓰지 않으시면 동작하지 않습니다.
 
